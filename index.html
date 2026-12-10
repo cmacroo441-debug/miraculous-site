@@ -83,11 +83,30 @@
       padding: 0;
       text-shadow: 0 1px 6px rgba(0, 0, 0, 0.9);
       z-index: 20;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    .info-box.visible {
+      opacity: 1;
     }
 
     .info-box strong {
       color: #ffffff;
       font-weight: normal;
+    }
+
+    .typing-cursor::after {
+      content: '|';
+      display: inline-block;
+      margin-left: 2px;
+      animation: blinkCursor 0.65s step-end infinite;
+    }
+
+    @keyframes blinkCursor {
+      50% {
+        opacity: 0;
+      }
     }
 
     .top-left {
@@ -197,17 +216,9 @@
   <button id="audio-toggle" type="button" aria-label="Toggle music">MUSIC: OFF</button>
 
   <main class="stage">
-    <section class="info-box top-left">
-      <strong>Miraculous are magical pieces of jewelry:</strong> Each piece is linked to a small "Kwami" that represents a specific concept such as creation or destruction, and grants its wearer superpowers and a heroic form upon transformation.
-    </section>
-
-    <section class="info-box bottom-left">
-      <strong>The balance between Ladybug and Cat Noir:</strong> The Ladybug Miraculous and the Cat Miraculous are among the most powerful known Miraculous, representing the duality of creation and destruction, with Marinette transforming into "Ladybug" and Adrien transforming into "Cat Noir."
-    </section>
-
-    <section class="info-box top-right">
-      <strong>Origin and premiere of the series:</strong> The show was created by Thomas Astruc and first premiered in 2015 as a French production with international studio involvement, set in the city of Paris.
-    </section>
+    <section class="info-box top-left" id="info-1"></section>
+    <section class="info-box bottom-left" id="info-2"></section>
+    <section class="info-box top-right" id="info-3"></section>
 
     <div class="character-wrapper" id="character-wrapper">
       <img id="marinette-layer" src="marinette.png" alt="Marinette" />
@@ -216,6 +227,70 @@
   </main>
 
   <script>
+    // -1) الكتابة التدريجية شبه السريعة للمعلومات بالترتيب (الأولى ثم الثانية ثم الثالثة)
+    const infoSequence = [
+      {
+        el: document.getElementById('info-1'),
+        title: 'Miraculous are magical pieces of jewelry:',
+        body: ' Each piece is linked to a small "Kwami" that represents a specific concept such as creation or destruction, and grants its wearer superpowers and a heroic form upon transformation.'
+      },
+      {
+        el: document.getElementById('info-2'),
+        title: 'The balance between Ladybug and Cat Noir:',
+        body: ' The Ladybug Miraculous and the Cat Miraculous are among the most powerful known Miraculous, representing the duality of creation and destruction, with Marinette transforming into "Ladybug" and Adrien transforming into "Cat Noir."'
+      },
+      {
+        el: document.getElementById('info-3'),
+        title: 'Origin and premiere of the series:',
+        body: ' The show was created by Thomas Astruc and first premiered in 2015 as a French production with international studio involvement, set in the city of Paris.'
+      }
+    ];
+
+    const TYPE_SPEED_MS = 18; // سرعة شبه سريعة بين كل حرف وآخر
+    const NEXT_BOX_DELAY_MS = 220;
+
+    function typeSingleInfo(item, onDone) {
+      const { el, title, body } = item;
+      el.classList.add('visible', 'typing-cursor');
+      el.innerHTML = '<strong></strong><span></span>';
+
+      const strongEl = el.querySelector('strong');
+      const spanEl = el.querySelector('span');
+      const fullText = title + body;
+      let idx = 0;
+
+      function step() {
+        if (idx <= fullText.length) {
+          const current = fullText.slice(0, idx);
+          if (idx <= title.length) {
+            strongEl.textContent = current;
+            spanEl.textContent = '';
+          } else {
+            strongEl.textContent = title;
+            spanEl.textContent = current.slice(title.length);
+          }
+          idx++;
+          setTimeout(step, TYPE_SPEED_MS);
+        } else {
+          el.classList.remove('typing-cursor');
+          setTimeout(onDone, NEXT_BOX_DELAY_MS);
+        }
+      }
+
+      step();
+    }
+
+    function runInfoSequence(index = 0) {
+      if (index >= infoSequence.length) return;
+      typeSingleInfo(infoSequence[index], () => {
+        runInfoSequence(index + 1);
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      runInfoSequence(0);
+    });
+
     // 0) تشغيل الموسيقى تلقائياً من أول فتح للصفحة
     const bgMusic = document.getElementById('bg-music');
     const audioToggle = document.getElementById('audio-toggle');

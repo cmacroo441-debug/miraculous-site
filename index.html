@@ -59,24 +59,51 @@
       pointer-events: none;
     }
 
-    .stage {
+    /* حاوية المشهدين بانتقال عمودي ناعم */
+    #scenes-viewport {
       position: relative;
       width: 100vw;
       height: 100vh;
+      overflow: hidden;
+      z-index: 3;
+      touch-action: none;
+    }
+
+    #scenes-track {
+      width: 100%;
+      height: 200%;
+      transform: translate3d(0, 0, 0);
+      transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #scenes-track.show-catnoir {
+      transform: translate3d(0, -50%, 0);
+    }
+
+    .scene {
+      position: relative;
+      width: 100vw;
+      height: 50%;
       background-color: transparent;
       display: flex;
       align-items: center;
       justify-content: center;
-      z-index: 3;
+      opacity: 0;
+      transition: opacity 0.65s ease;
     }
 
-    /* النصوص: صغيرة، بيضاء، بدون إطار، وقريبة من الشخصية */
+    .scene.active {
+      opacity: 1;
+    }
+
+    /* نصوص صغيرة جداً بمحاذاة متساوية ومنضبطة */
     .info-box {
-      position: fixed;
-      max-width: 245px;
-      font-size: 9.5px;
-      line-height: 1.45;
+      position: absolute;
+      width: 210px;
+      font-size: 7.5px;
+      line-height: 1.42;
       letter-spacing: 0.02em;
+      text-align: left;
       color: #ffffff;
       background: transparent;
       border: none;
@@ -84,23 +111,60 @@
       text-shadow: 0 1px 6px rgba(0, 0, 0, 0.9);
       z-index: 20;
       opacity: 0;
-      transition: opacity 0.2s ease;
+      transition: opacity 0.25s ease;
+    }
+
+    /* إطار مربع أحمر بخلفية حمراء شفافة جداً جداً وتوسيط للمعلومة */
+    .info-box.red-framed-box {
+      width: 185px;
+      padding: 8px 10px;
+      border: 1px solid rgba(255, 30, 66, 0.78);
+      background: rgba(255, 30, 66, 0.045);
+      box-shadow: 0 0 12px rgba(255, 30, 66, 0.14);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
     }
 
     .info-box.visible {
       opacity: 1;
     }
 
-    .info-box strong {
+    .info-box strong,
+    .info-box span {
       color: #ffffff;
       font-weight: normal;
+    }
+
+    /* وميض أحمر واضح جداً للحرف الحالي أثناء الكتابة ثم يستقر على الأبيض */
+    .active-red-char {
+      color: #ff1e42;
+      text-shadow:
+        0 0 6px rgba(255, 30, 66, 0.95),
+        0 0 14px rgba(255, 30, 66, 0.75);
+      animation: redFlashPulse 0.16s ease-in-out infinite alternate;
+    }
+
+    @keyframes redFlashPulse {
+      0% {
+        color: #ff3b5c;
+        text-shadow: 0 0 5px rgba(255, 59, 92, 0.85), 0 0 12px rgba(255, 30, 66, 0.65);
+      }
+      100% {
+        color: #ff002b;
+        text-shadow: 0 0 9px rgba(255, 0, 43, 1), 0 0 18px rgba(255, 30, 66, 0.9);
+      }
     }
 
     .typing-cursor::after {
       content: '|';
       display: inline-block;
       margin-left: 2px;
-      animation: blinkCursor 0.65s step-end infinite;
+      color: #ff1e42;
+      text-shadow: 0 0 8px rgba(255, 30, 66, 0.95);
+      animation: blinkCursor 0.55s step-end infinite;
     }
 
     @keyframes blinkCursor {
@@ -109,19 +173,23 @@
       }
     }
 
+    /* المعلومة الأولى بالأعلى يسار */
     .top-left {
-      top: 14%;
+      top: 12%;
       left: 11%;
     }
 
-    .bottom-left {
-      bottom: 14%;
-      left: 11%;
-    }
-
-    .top-right {
-      top: 14%;
+    /* المعلومة الثانية بالأسفل قليلاً يمين */
+    .lower-right {
+      bottom: 18%;
       right: 11%;
+    }
+
+    .catnoir-info-left {
+      top: 50%;
+      left: 33%;
+      transform: translateY(-50%);
+      width: 215px;
     }
 
     /* زر تحكم بسيط بالصوت */
@@ -158,6 +226,12 @@
       --radius: 0px;
     }
 
+    /* في مشهد القط الأسود: توجيه الشخصية نحو الجانب الأيمن */
+    .catnoir-character {
+      transform: translateX(18%);
+      transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
     .character-wrapper img {
       position: absolute;
       inset: 0;
@@ -183,11 +257,32 @@
       filter: drop-shadow(0 0 10px rgba(255, 35, 70, 0.28));
     }
 
+    #catnoir-layer {
+      clip-path: circle(var(--radius) at var(--mx) var(--my));
+      -webkit-mask-image: radial-gradient(
+        circle var(--radius) at var(--mx) var(--my),
+        rgba(0, 0, 0, 1) 68%,
+        rgba(0, 0, 0, 0) 100%
+      );
+      mask-image: radial-gradient(
+        circle var(--radius) at var(--mx) var(--my),
+        rgba(0, 0, 0, 1) 68%,
+        rgba(0, 0, 0, 0) 100%
+      );
+      transition: clip-path 0.14s ease-out, -webkit-mask-image 0.14s ease-out, mask-image 0.14s ease-out;
+      filter: drop-shadow(0 0 10px rgba(90, 255, 140, 0.25));
+    }
+
     @media (max-width: 768px) {
       .info-box {
-        max-width: 155px;
-        font-size: 8px;
+        width: 140px;
+        font-size: 6.5px;
         line-height: 1.35;
+      }
+
+      .info-box.red-framed-box {
+        width: 132px;
+        padding: 6px 8px;
       }
 
       .top-left {
@@ -195,14 +290,20 @@
         left: 4%;
       }
 
-      .top-right {
-        top: 6%;
+      .lower-right {
+        bottom: 14%;
         right: 4%;
       }
 
-      .bottom-left {
-        bottom: 6%;
-        left: 4%;
+      .catnoir-info-left {
+        top: 16%;
+        left: 24%;
+        transform: none;
+        width: 145px;
+      }
+
+      .catnoir-character {
+        transform: translateX(14%);
       }
     }
   </style>
@@ -215,80 +316,202 @@
   <audio id="bg-music" src="theme-instrumental.mp3" autoplay loop preload="auto"></audio>
   <button id="audio-toggle" type="button" aria-label="Toggle music">MUSIC: OFF</button>
 
-  <main class="stage">
-    <section class="info-box top-left" id="info-1"></section>
-    <section class="info-box bottom-left" id="info-2"></section>
-    <section class="info-box top-right" id="info-3"></section>
+  <div id="scenes-viewport">
+    <div id="scenes-track">
+      <!-- المشهد 1: صفحة الميراكلوس الأصلية -->
+      <main class="scene active" id="scene-miraculous">
+        <section class="info-box red-framed-box top-left" id="info-1"></section>
+        <section class="info-box red-framed-box lower-right" id="info-2"></section>
 
-    <div class="character-wrapper" id="character-wrapper">
-      <img id="marinette-layer" src="marinette.png" alt="Marinette" />
-      <img id="ladybug-layer" src="ladybug.png" alt="Ladybug" />
+        <div class="character-wrapper" id="wrapper-miraculous">
+          <img id="marinette-layer" src="marinette.png" alt="Marinette" />
+          <img id="ladybug-layer" src="ladybug.png" alt="Ladybug" />
+        </div>
+      </main>
+
+      <!-- المشهد 2: صفحة أدريان والقط الأسود -->
+      <section class="scene" id="scene-catnoir">
+        <section class="info-box catnoir-info-left" id="info-catnoir"></section>
+
+        <div class="character-wrapper catnoir-character" id="wrapper-catnoir">
+          <img id="adrien-layer" src="adrien.png" alt="Adrien" />
+          <img id="catnoir-layer" src="catnoir.png" alt="Cat Noir" />
+        </div>
+      </section>
     </div>
-  </main>
+  </div>
 
   <script>
-    // -1) الكتابة التدريجية شبه السريعة للمعلومات بالترتيب (الأولى ثم الثانية ثم الثالثة)
-    const infoSequence = [
+    const TYPE_SPEED_MS = 22;
+    const NEXT_BOX_DELAY_MS = 220;
+
+    // نصوص المشهد الأول (الميراكلوس): الأولى بالأعلى يسار ثم الثانية بالأسفل قليلاً يمين
+    const miraculousSequence = [
       {
         el: document.getElementById('info-1'),
-        title: 'Miraculous are magical pieces of jewelry:',
-        body: ' Each piece is linked to a small "Kwami" that represents a specific concept such as creation or destruction, and grants its wearer superpowers and a heroic form upon transformation.'
+        title: 'Miraculous & Kwamis:',
+        body: ' Magical jewelry linked to Kwamis that grant superpowers and heroic forms upon transformation.'
       },
       {
         el: document.getElementById('info-2'),
-        title: 'The balance between Ladybug and Cat Noir:',
-        body: ' The Ladybug Miraculous and the Cat Miraculous are among the most powerful known Miraculous, representing the duality of creation and destruction, with Marinette transforming into "Ladybug" and Adrien transforming into "Cat Noir."'
-      },
-      {
-        el: document.getElementById('info-3'),
-        title: 'Origin and premiere of the series:',
-        body: ' The show was created by Thomas Astruc and first premiered in 2015 as a French production with international studio involvement, set in the city of Paris.'
+        title: 'Creation & Destruction:',
+        body: ' Ladybug and Cat Noir embody this balance as Marinette and Adrien transform.'
       }
     ];
 
-    const TYPE_SPEED_MS = 18; // سرعة شبه سريعة بين كل حرف وآخر
-    const NEXT_BOX_DELAY_MS = 220;
+    // نص المشهد الثاني (القط الأسود)
+    const catnoirSequence = [
+      {
+        el: document.getElementById('info-catnoir'),
+        title: 'Miraculous & Weapon:',
+        body: ' He draws his power from the Black Cat Ring and uses an extendable staff as his main weapon for combat and travel.'
+      }
+    ];
+
+    function clearSequenceTimers(seq) {
+      seq.forEach((item) => {
+        if (item._timer) {
+          clearTimeout(item._timer);
+          item._timer = null;
+        }
+        item.el.classList.remove('visible', 'typing-cursor');
+        item.el.innerHTML = '';
+      });
+    }
 
     function typeSingleInfo(item, onDone) {
       const { el, title, body } = item;
       el.classList.add('visible', 'typing-cursor');
-      el.innerHTML = '<strong></strong><span></span>';
+      el.innerHTML = '<strong></strong><span></span><span class="active-red-char"></span>';
 
       const strongEl = el.querySelector('strong');
-      const spanEl = el.querySelector('span');
+      const spanEl = el.querySelectorAll('span')[0];
+      const activeCharEl = el.querySelector('.active-red-char');
       const fullText = title + body;
       let idx = 0;
 
       function step() {
-        if (idx <= fullText.length) {
-          const current = fullText.slice(0, idx);
+        if (idx < fullText.length) {
+          const currentChar = fullText[idx];
+          const prevText = fullText.slice(0, idx);
+
           if (idx <= title.length) {
-            strongEl.textContent = current;
+            strongEl.textContent = prevText;
             spanEl.textContent = '';
           } else {
             strongEl.textContent = title;
-            spanEl.textContent = current.slice(title.length);
+            spanEl.textContent = prevText.slice(title.length);
           }
+
+          activeCharEl.textContent = currentChar;
           idx++;
-          setTimeout(step, TYPE_SPEED_MS);
+          item._timer = setTimeout(step, TYPE_SPEED_MS);
         } else {
+          strongEl.textContent = title;
+          spanEl.textContent = body;
+          activeCharEl.textContent = '';
           el.classList.remove('typing-cursor');
-          setTimeout(onDone, NEXT_BOX_DELAY_MS);
+          item._timer = setTimeout(() => {
+            if (onDone) onDone();
+          }, NEXT_BOX_DELAY_MS);
         }
       }
 
       step();
     }
 
-    function runInfoSequence(index = 0) {
-      if (index >= infoSequence.length) return;
-      typeSingleInfo(infoSequence[index], () => {
-        runInfoSequence(index + 1);
+    function runSequence(seq, index = 0) {
+      if (index === 0) {
+        clearSequenceTimers(seq);
+      }
+      if (index >= seq.length) return;
+      typeSingleInfo(seq[index], () => {
+        runSequence(seq, index + 1);
       });
     }
 
+    // الانتقال السلس بين المشهد الأول والثاني (بالماوس أو السحب بالجوال)
+    const scenesViewport = document.getElementById('scenes-viewport');
+    const scenesTrack = document.getElementById('scenes-track');
+    const sceneMiraculous = document.getElementById('scene-miraculous');
+    const sceneCatnoir = document.getElementById('scene-catnoir');
+
+    let currentScene = 'miraculous'; // 'miraculous' | 'catnoir'
+    let lastSwitchTime = 0;
+
+    function switchToScene(targetScene) {
+      if (targetScene === currentScene) return;
+      const now = Date.now();
+      if (now - lastSwitchTime < 550) return;
+      lastSwitchTime = now;
+      currentScene = targetScene;
+
+      if (targetScene === 'catnoir') {
+        scenesTrack.classList.add('show-catnoir');
+        sceneMiraculous.classList.remove('active');
+        sceneCatnoir.classList.add('active');
+        clearSequenceTimers(miraculousSequence);
+        setTimeout(() => {
+          if (currentScene === 'catnoir') {
+            runSequence(catnoirSequence, 0);
+          }
+        }, 280);
+      } else {
+        scenesTrack.classList.remove('show-catnoir');
+        sceneCatnoir.classList.remove('active');
+        sceneMiraculous.classList.add('active');
+        clearSequenceTimers(catnoirSequence);
+        setTimeout(() => {
+          if (currentScene === 'miraculous') {
+            runSequence(miraculousSequence, 0);
+          }
+        }, 280);
+      }
+    }
+
+    // تحريك العجلة / السهم للأسفل أو للأعلى في الكمبيوتر
+    window.addEventListener('wheel', (e) => {
+      if (e.deltaY > 25) {
+        switchToScene('catnoir');
+      } else if (e.deltaY < -25) {
+        switchToScene('miraculous');
+      }
+    }, { passive: true });
+
+    // أسهم الكيبورد (السهم لأسفل / السهم لأعلى)
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowDown' || e.key === 'PageDown') {
+        switchToScene('catnoir');
+      } else if (e.key === 'ArrowUp' || e.key === 'PageUp') {
+        switchToScene('miraculous');
+      }
+    });
+
+    // السحب العمودي في الجوال والشاشات اللمسية
+    let touchStartY = 0;
+    let touchStartX = 0;
+
+    scenesViewport.addEventListener('touchstart', (e) => {
+      if (!e.touches.length) return;
+      touchStartY = e.touches[0].clientY;
+      touchStartX = e.touches[0].clientX;
+    }, { passive: true });
+
+    scenesViewport.addEventListener('touchend', (e) => {
+      if (!e.changedTouches.length) return;
+      const dy = e.changedTouches[0].clientY - touchStartY;
+      const dx = e.changedTouches[0].clientX - touchStartX;
+      if (Math.abs(dy) > 45 && Math.abs(dy) > Math.abs(dx)) {
+        if (dy < 0) {
+          switchToScene('catnoir');
+        } else {
+          switchToScene('miraculous');
+        }
+      }
+    }, { passive: true });
+
     window.addEventListener('DOMContentLoaded', () => {
-      runInfoSequence(0);
+      runSequence(miraculousSequence, 0);
     });
 
     // 0) تشغيل الموسيقى تلقائياً من أول فتح للصفحة
@@ -411,85 +634,89 @@
       }, { passive: true });
     });
 
-    // 1) كشاف التحول الموضعي التابع للماوس واللمس
-    const wrapper = document.getElementById('character-wrapper');
-    let targetRadius = 0;
-    let currentRadius = 0;
-    let targetX = 0;
-    let targetY = 0;
-    let currentX = 0;
-    let currentY = 0;
-    let isInside = false;
+    // 1) كشاف التحول الموضعي التابع للماوس واللمس لكلا الشخصيتين
+    function createCharacterLens(wrapperId) {
+      const wrapper = document.getElementById(wrapperId);
+      let targetRadius = 0;
+      let currentRadius = 0;
+      let targetX = 0;
+      let targetY = 0;
+      let currentX = 0;
+      let currentY = 0;
+      let isInside = false;
+      const LENS_RADIUS = 58;
 
-    const LENS_RADIUS = 58;
-
-    function updatePointerPosition(clientX, clientY, snapImmediately = false) {
-      const rect = wrapper.getBoundingClientRect();
-      targetX = clientX - rect.left;
-      targetY = clientY - rect.top;
-      if (snapImmediately) {
-        currentX = targetX;
-        currentY = targetY;
-      }
-      targetRadius = LENS_RADIUS;
-    }
-
-    wrapper.addEventListener('mouseenter', (e) => {
-      isInside = true;
-      updatePointerPosition(e.clientX, e.clientY, true);
-    });
-
-    wrapper.addEventListener('mousemove', (e) => {
-      isInside = true;
-      updatePointerPosition(e.clientX, e.clientY, false);
-    });
-
-    wrapper.addEventListener('mouseleave', () => {
-      isInside = false;
-      targetRadius = 0;
-    });
-
-    wrapper.addEventListener('touchstart', (e) => {
-      if (!e.touches.length) return;
-      isInside = true;
-      const touch = e.touches[0];
-      updatePointerPosition(touch.clientX, touch.clientY, true);
-    }, { passive: true });
-
-    wrapper.addEventListener('touchmove', (e) => {
-      if (!e.touches.length) return;
-      isInside = true;
-      const touch = e.touches[0];
-      updatePointerPosition(touch.clientX, touch.clientY, false);
-    }, { passive: true });
-
-    wrapper.addEventListener('touchend', () => {
-      isInside = false;
-      targetRadius = 0;
-    }, { passive: true });
-
-    wrapper.addEventListener('touchcancel', () => {
-      isInside = false;
-      targetRadius = 0;
-    }, { passive: true });
-
-    function animateLens() {
-      currentX += (targetX - currentX) * 0.24;
-      currentY += (targetY - currentY) * 0.24;
-      currentRadius += (targetRadius - currentRadius) * 0.18;
-
-      if (!isInside && currentRadius < 0.5) {
-        currentRadius = 0;
+      function updatePointerPosition(clientX, clientY, snapImmediately = false) {
+        const rect = wrapper.getBoundingClientRect();
+        targetX = clientX - rect.left;
+        targetY = clientY - rect.top;
+        if (snapImmediately) {
+          currentX = targetX;
+          currentY = targetY;
+        }
+        targetRadius = LENS_RADIUS;
       }
 
-      wrapper.style.setProperty('--mx', `${currentX.toFixed(1)}px`);
-      wrapper.style.setProperty('--my', `${currentY.toFixed(1)}px`);
-      wrapper.style.setProperty('--radius', `${currentRadius.toFixed(1)}px`);
+      wrapper.addEventListener('mouseenter', (e) => {
+        isInside = true;
+        updatePointerPosition(e.clientX, e.clientY, true);
+      });
 
-      requestAnimationFrame(animateLens);
+      wrapper.addEventListener('mousemove', (e) => {
+        isInside = true;
+        updatePointerPosition(e.clientX, e.clientY, false);
+      });
+
+      wrapper.addEventListener('mouseleave', () => {
+        isInside = false;
+        targetRadius = 0;
+      });
+
+      wrapper.addEventListener('touchstart', (e) => {
+        if (!e.touches.length) return;
+        isInside = true;
+        const touch = e.touches[0];
+        updatePointerPosition(touch.clientX, touch.clientY, true);
+      }, { passive: true });
+
+      wrapper.addEventListener('touchmove', (e) => {
+        if (!e.touches.length) return;
+        isInside = true;
+        const touch = e.touches[0];
+        updatePointerPosition(touch.clientX, touch.clientY, false);
+      }, { passive: true });
+
+      wrapper.addEventListener('touchend', () => {
+        isInside = false;
+        targetRadius = 0;
+      }, { passive: true });
+
+      wrapper.addEventListener('touchcancel', () => {
+        isInside = false;
+        targetRadius = 0;
+      }, { passive: true });
+
+      function animateLens() {
+        currentX += (targetX - currentX) * 0.24;
+        currentY += (targetY - currentY) * 0.24;
+        currentRadius += (targetRadius - currentRadius) * 0.18;
+
+        if (!isInside && currentRadius < 0.5) {
+          currentRadius = 0;
+        }
+
+        wrapper.style.setProperty('--mx', `${currentX.toFixed(1)}px`);
+        wrapper.style.setProperty('--my', `${currentY.toFixed(1)}px`);
+        wrapper.style.setProperty('--radius', `${currentRadius.toFixed(1)}px`);
+
+        requestAnimationFrame(animateLens);
+      }
+
+      animateLens();
     }
 
-    animateLens();
+    createCharacterLens('wrapper-miraculous');
+    createCharacterLens('wrapper-catnoir');
 
     // 2) توليد وتفعيل النجوم الكثيرة اللامعة والمتحركة بسرعة متوسطة
     const canvas = document.getElementById('stars-canvas');
